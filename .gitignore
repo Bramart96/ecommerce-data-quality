@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ============================================================
+# DATASETS
+# Los datos originales no se versionan en Git
+# ============================================================
+
+data/raw/*
