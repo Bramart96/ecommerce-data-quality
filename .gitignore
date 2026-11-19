@@ -223,3 +223,16 @@ __marimo__/
 # ============================================================
 
 data/raw/*
+.Rproj.user
+
+# Datasets originales
+data/raw/*
+
+# Archivos locales de RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Datos procesados generados localmente
+data/processed/
