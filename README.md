@@ -1,79 +1,116 @@
-# E-Commerce Data Quality — Olist
+# Olist | E-Commerce Business Analytics
 
-Proyecto de análisis y calidad de datos sobre el dataset público **Brazilian E-Commerce Public Dataset by Olist**. La primera etapa comprende inspección, validación estructural, limpieza controlada y comprobación de integridad con Python y pandas.
+Desarrollé un proyecto de análisis de datos de comercio electrónico sobre el **Brazilian E-Commerce Public Dataset by Olist**. Integré auditoría y limpieza con Python, modelado relacional y consultas en MySQL, estadística aplicada en R y un dashboard interactivo en Power BI. Mi objetivo fue convertir datos transaccionales en indicadores comerciales interpretables, sin perder trazabilidad ni ocultar anomalías.
 
-**Estado:** etapa Data Quality ejecutada y validada sobre los nueve CSV originales. El modelado relacional en MySQL, el análisis comercial y el dashboard de Power BI son etapas previstas, aún no implementadas.
+## Tecnologías y trabajo realizado
 
-## Tecnologías
+- **Python 3.14.2 y pandas 3.0.3:** inspeccioné nueve CSV, documenté reglas de calidad, generé la versión `quality_v1` y validé claves, relaciones y conteos.
+- **MySQL 8.0:** diseñé nueve tablas relacionales, cargué los datos procesados con un script transaccional y contrasté conteos, importes e indicadores con los resultados de Python.
+- **SQL analítico:** construí vistas por pedido y por artículo, y consultas para ventas, clientes (recurrencia y RFM), productos, logística y satisfacción.
+- **R base:** incorporé un análisis estadístico de importes, tiempos y satisfacción con medidas de tendencia central, dispersión, cuantiles y correlaciones, además de controles de reconciliación con SQL.
+- **Power BI y DAX:** construí un Resumen Ejecutivo con cinco KPI, evolución mensual de ventas y segmentación por estado del cliente.
+- **Git y GitHub:** versioné el código, los scripts SQL, el proyecto RStudio y el archivo de Power BI.
 
-- Python 3.14.2 y pandas 3.0.3 (entorno utilizado para las pruebas).
-- Git y GitHub para control de versiones.
-- CSV y JSON para datos e informes de auditoría.
+## Resultados del análisis
 
-## Estructura
+| Indicador | Resultado |
+|---|---:|
+| Pedidos registrados | 99.441 |
+| Pedidos entregados | 96.478 |
+| Tasa de entregas | 97,02 % |
+| Ventas de artículos de pedidos entregados | R$ 13.221.498,11 |
+| Ticket promedio por pedido entregado | R$ 137,04 |
+| Entregas evaluables para puntualidad | 95.097 |
+| Entregas a tiempo | 88.587 |
+| Tasa de puntualidad entre entregas evaluables | 93,15 % |
+
+**Criterios de interpretación:** calculé las ventas como la suma de los precios de artículos de pedidos con estado `delivered`. No las presento como ingresos netos, porque el dataset no contiene todos los costos, comisiones y devoluciones. La evolución mensual utiliza la **fecha de compra**. Para la puntualidad excluí las entregas sin información temporal válida; no las consideré automáticamente tardías.
+
+### Hallazgos de calidad de datos
+
+- Conservé los **99.441 pedidos**, incluidos **1.382** con alguna anomalía cronológica señalizada.
+- Eliminé únicamente **261.831 filas duplicadas exactas de geolocalización**, de 1.000.163 registros originales.
+- Identifiqué **775 pedidos sin artículos**, **1 sin pagos** y **768 sin reseñas**, sin completar datos faltantes de forma artificial.
+- Registré **610 productos sin categoría** y **13 productos de dos categorías sin traducción**.
+- Verifiqué **siete claves candidatas** y **seis relaciones** durante la validación de datos procesados.
+
+Detallé las reglas y las comprobaciones en [el informe de calidad de datos](docs/data_quality.md).
+
+## Estructura del repositorio
 
 ```text
-src/                      Scripts de inspección y validación
-  clean_data.py            Pipeline de transformación
-  validate_processed.py    Validador de datos procesados
-data/
-  raw/                     CSV originales (no versionados)
-  processed/quality_v1/    CSV procesados e informe JSON (no versionados)
+src/                           Auditoría, limpieza, validación y carga MySQL
+sql/
+  01_esquema_olist.sql          Esquema relacional
+  02_validacion_olist.sql       Integridad, conteos y reconciliación
+  03_vistas_analiticas.sql      Vistas para análisis por pedido y artículo
+  04_analisis_comercial.sql     Ventas y evolución comercial
+  05_analisis_clientes.sql      Clientes, geografía y RFM
+  06_analisis_productos.sql     Categorías, productos y vendedores
+  07_analisis_logistica.sql     Entregas y puntualidad
+  08_analisis_satisfaccion.sql  Reseñas y experiencia
+statistics/
+  01_statistical_analysis.R    Estadística aplicada en R base
+powerbi/
+  Olist_Business_Analytics.pbix Dashboard ejecutivo de Power BI
 docs/
-  data_quality.md          Hallazgos, reglas y resultados de verificación
-requirements.txt           Dependencia de Python
+  data_quality.md              Informe de calidad y decisiones técnicas
+E-Commerce-Business-Analytics.Rproj
+requirements.txt
+requirements-sql.txt
 ```
 
-## Preparación
+Los CSV de entrada y los archivos derivados permanecen fuera de Git. La estructura local utilizada es `data/raw/`, `data/processed/quality_v1/` y `data/processed/statistics_v1/`.
 
-1. Clonar el repositorio y situarse en su raíz.
-2. Utilizar Python 3.14.2 e instalar la dependencia:
+## Reproducir el procesamiento
+
+### 1. Preparación de datos
+
+Descargué los nueve CSV originales del dataset público de Olist. Para reproducir el proceso, los ubico directamente en `data/raw/` y ejecuto desde la raíz:
 
 ```powershell
 python -m pip install -r requirements.txt
-```
-
-3. Obtener los nueve CSV del dataset Olist y colocarlos directamente en `data/raw/`. Los nombres requeridos se enumeran en [la documentación de calidad](docs/data_quality.md).
-
-Los datos originales y generados no forman parte del repositorio. No incluir credenciales ni archivos de configuración privados.
-
-## Ejecución
-
-### Inspección y auditoría
-
-```powershell
-python src/inspect_data.py
-python src/validate_relationships.py
-python src/validate_order_dates.py
-```
-
-Los otros scripts de `src/` profundizan en pedidos, clientes, pagos, productos, reseñas, geolocalización y excepciones temporales.
-
-### Transformación y validación
-
-```powershell
 python src/clean_data.py
 python src/validate_processed.py
 ```
 
-El pipeline genera nueve CSV y `audit_summary.json` en `data/processed/quality_v1/`. No modifica los originales ni sobrescribe una salida existente. Para repetir el procesamiento, conservar o renombrar previamente la carpeta de salida anterior.
+`clean_data.py` genera nueve CSV procesados y `audit_summary.json` sin modificar los originales. **No sobrescribe una salida `quality_v1` existente**: conservo o renombro esa carpeta antes de regenerarla. Los scripts adicionales de `src/` permiten profundizar en las anomalías.
 
-El validador compara las columnas de origen, comprueba siete claves candidatas y seis relaciones, y verifica indicadores de calidad y conteos del informe.
+### 2. MySQL
 
-## Resultados comprobados
+Ejecuté `sql/01_esquema_olist.sql` en MySQL Workbench 8.0 para crear el esquema `olist_analytics`. Luego utilicé:
 
-- 11 scripts de auditoría ejecutados sin errores.
-- 9 tablas procesadas; únicamente se eliminaron duplicados exactos de geolocalización (261.831 filas, 26,18 % de esa tabla).
-- 99.441 pedidos conservados, incluidos 1.382 con anomalías cronológicas señalizadas.
-- 610 productos sin categoría y 13 con categoría sin traducción identificados, sin descartarlos.
-- 7 claves candidatas y 6 relaciones comprobadas mediante el validador.
+```powershell
+python -m pip install -r requirements-sql.txt
+python src/load_mysql.py --user root
+```
 
-Las anomalías identificadas no se consideran automáticamente registros inválidos. Se conservan las fechas, los pagos, las reseñas y los pedidos originales, añadiendo indicadores para el análisis posterior.
+La contraseña se solicita de forma interactiva; no la almaceno en el repositorio. Ejecuté `sql/02_validacion_olist.sql` para contrastar integridad y totales, `sql/03_vistas_analiticas.sql` para crear la capa analítica y los scripts `04` a `08` para cada dimensión de negocio. Documenté el procedimiento en [la guía SQL](sql/README.md).
 
-Ver [informe de Data Quality](docs/data_quality.md) para el detalle y las limitaciones.
+### 3. Estadística aplicada en R
 
-## Próximas etapas
+Organicé los cálculos en un script que lee `quality_v1` sin modificar los CSV:
 
-- Modelo relacional y carga controlada en MySQL.
-- Consultas SQL y definición de indicadores comerciales y logísticos.
-- Dashboard de Power BI y documentación de resultados.
+```powershell
+Rscript statistics/01_statistical_analysis.R
+```
+
+El script incorpora comprobaciones de conteos e importes y genera resúmenes descriptivos, una comparación de satisfacción por puntualidad y correlaciones de Spearman y Pearson en `data/processed/statistics_v1/`.
+
+### 4. Dashboard de Power BI
+
+Guardé la primera versión del informe en [`powerbi/Olist_Business_Analytics.pbix`](powerbi/Olist_Business_Analytics.pbix). La construí desde la vista MySQL `vw_orders_analytics`, con medidas DAX para:
+
+- Pedidos totales.
+- Ventas de artículos de pedidos entregados (BRL).
+- Ticket promedio por pedido entregado (BRL).
+- Tasa de entregas.
+- Tasa de puntualidad sobre entregas evaluables.
+
+Incluí una línea de evolución mensual por `Periodo Año-Mes` y una segmentación por `customer_state`. Conservo los valores nulos de origen cuando representan información no disponible.
+
+## Decisiones técnicas
+
+Separé los agregados de artículos, pagos y reseñas antes de unirlos a pedidos, para evitar duplicar importes en relaciones uno-a-muchos. Conservé los datos anómalos con indicadores explícitos en lugar de borrarlos o imputarlos sin fundamento. Distinguí ventas de artículos, fletes y pagos; utilicé BRL y mantuve la granularidad de cada análisis.
+
+**Dataset:** Brazilian E-Commerce Public Dataset by Olist. Los registros corresponden a operaciones históricas de Brasil; los indicadores describen ese conjunto de datos y no estimaciones de actividad actual.

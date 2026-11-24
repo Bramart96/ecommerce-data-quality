@@ -1,14 +1,14 @@
-# Informe de calidad de datos — Olist
+# Informe de calidad de datos | Olist
 
 ## Alcance y evidencia
 
-Auditoría inicial y transformación ejecutadas localmente el 19 de noviembre de 2026 con Python 3.14.2 y pandas 3.0.3. Los resultados siguientes corresponden a los informes de consola de la auditoría, a las comprobaciones complementarias y a `audit_summary.json` generado sobre el dataset real. La ejecución del validador de datos procesados fue confirmada como correcta.
+Realicé la auditoría y transformación local el **19 de noviembre de 2026** con Python 3.14.2 y pandas 3.0.3. Contrasté los reportes de consola con `audit_summary.json` y ejecuté la validación de datos procesados sobre el dataset real.
 
-El objetivo es preservar el significado comercial de los registros, identificar limitaciones y obtener una versión procesada reproducible. No se trata de certificar que el dataset carezca de errores.
+Mi criterio fue preservar el significado de los registros, señalar las anomalías y obtener una versión reproducible, sin afirmar que los datos originales carecen de errores.
 
-## Inventario y reconciliación de filas
+## Inventario y conciliación de filas
 
-| CSV en `data/raw/` | Originales | Procesadas | Eliminadas |
+| CSV original en `data/raw/` | Originales | Procesadas | Eliminadas |
 |---|---:|---:|---:|
 | `olist_customers_dataset.csv` | 99.441 | 99.441 | 0 |
 | `olist_geolocation_dataset.csv` | 1.000.163 | 738.332 | 261.831 |
@@ -20,65 +20,52 @@ El objetivo es preservar el significado comercial de los registros, identificar 
 | `olist_sellers_dataset.csv` | 3.095 | 3.095 | 0 |
 | `product_category_name_translation.csv` | 71 | 71 | 0 |
 
-Solo se eliminaron duplicados exactos de geolocalización, equivalentes al 26,18 % de sus filas. Se conservaron coordenadas distintas asociadas a un mismo prefijo postal.
+Eliminé exclusivamente **261.831 duplicados exactos de geolocalización** (26,18 % de esa tabla). Conservé coordenadas distintas que comparten el mismo prefijo postal.
 
-## Hallazgos y decisiones
+## Hallazgos y tratamiento
 
-| Hallazgo | Resultado | Tratamiento |
+| Hallazgo | Registros | Decisión que apliqué |
 |---|---:|---|
-| Prefijos postales inválidos o ausentes | 0 | Leer como texto; completar prefijos válidos a cinco dígitos si fuera necesario |
-| Prefijos postales modificados | 0 | Mantener los valores existentes |
-| Pedidos con alguna anomalía cronológica | 1.382 | Señalizar y conservar |
-| Despacho anterior a compra | 166 | Señalizar |
-| Despacho anterior a aprobación | 1.359 | Señalizar |
-| Entrega anterior a despacho | 23 | Señalizar |
-| Aprobación o entrega anterior a compra | 0 en ambas reglas | Sin corrección |
-| Pedidos sin artículos | 775 | Señalizar; no eliminar |
-| Pedidos sin pagos | 1 | Señalizar; no imputar importes |
-| Pedidos sin reseñas | 768 | Señalizar; no imputar puntuaciones |
-| Pedidos entregados sin fecha de aprobación | 14 | Señalizar |
-| Pedidos entregados sin fecha de despacho | 2 | Señalizar |
-| Pedidos entregados sin fecha de entrega | 8 | Señalizar |
-| Pagos no positivos | 9 (todos de valor cero) | Señalizar; conservar |
-| Cuotas no positivas | 2 (ambas de valor cero) | Señalizar; conservar |
-| Precios de artículos no positivos | 0 | Sin corrección |
-| Fletes negativos | 0 | Sin corrección |
-| Reseñas sin mensaje | 58.247 | Señalizar; el comentario puede ser opcional |
-| Productos sin categoría | 610 | Conservar categoría original nula y añadir etiqueta `Sin categoria` |
-| Productos con categoría sin traducción | 13 | Señalizar; conservar categoría original |
-| Productos con atributos físicos faltantes | 2 | Señalizar; conservar nulos |
+| Prefijos postales inválidos o ausentes | 0 | Leí los códigos como texto |
+| Prefijos postales normalizados | 0 | Conservé los valores originales |
+| Pedidos con alguna anomalía cronológica | 1.382 | Conservé y señalicé |
+| Despacho anterior a compra | 166 | Señalicé |
+| Despacho anterior a aprobación | 1.359 | Señalicé |
+| Entrega anterior a despacho | 23 | Señalicé |
+| Aprobación o entrega anterior a compra | 0 en ambas reglas | No modifiqué fechas |
+| Pedidos sin artículos | 775 | Conservé sin imputar artículos |
+| Pedidos sin pagos | 1 | Conservé sin imputar importes |
+| Pedidos sin reseñas | 768 | Conservé sin imputar puntuaciones |
+| Entregados sin fecha de aprobación | 14 | Señalicé |
+| Entregados sin fecha de despacho | 2 | Señalicé |
+| Entregados sin fecha de entrega | 8 | Señalicé |
+| Pagos de valor cero | 9 | Conservé y señalicé |
+| Cuotas de valor cero | 2 | Conservé y señalicé |
+| Precios de artículos no positivos | 0 | Sin ajustes |
+| Fletes negativos | 0 | Sin ajustes |
+| Reseñas sin mensaje | 58.247 | Conservé: el comentario puede ser opcional |
+| Productos sin categoría | 610 | Conservé el nulo y añadí etiqueta analítica |
+| Productos sin traducción de categoría | 13 | Conservé la categoría original |
+| Productos con atributos físicos faltantes | 2 | Conservé los nulos |
 
-Las dos categorías sin traducción son `pc_gamer` y `portateis_cozinha_e_preparadores_de_alimentos`.
+Identifiqué dos categorías sin traducción: `pc_gamer` y `portateis_cozinha_e_preparadores_de_alimentos`. Distintas reglas cronológicas pueden corresponder a un mismo pedido; conté las anomalías distintas mediante `dq_any_chronology_anomaly`, en lugar de sumar indicadores superpuestos.
 
-Las reglas temporales pueden coincidir en el mismo pedido; por eso se utiliza `dq_any_chronology_anomaly` para contar pedidos distintos, en lugar de sumar las reglas individuales. No se detectaron fechas no nulas imposibles de convertir con el formato esperado.
+## Integridad referencial
 
-## Integridad estructural
+Validé **siete claves candidatas**: `customer_id`, `order_id`, `product_id`, `seller_id`, (`order_id`, `order_item_id`), (`order_id`, `payment_sequential`) y (`review_id`, `order_id`).
 
-El validador comprueba que las claves candidatas no contengan nulos ni duplicados:
+Verifiqué **seis relaciones**: pedidos–clientes; artículos–pedidos, productos y vendedores; pagos–pedidos; y reseñas–pedidos. No encontré claves foráneas inexistentes en estas comprobaciones.
 
-- Clientes: `customer_id`.
-- Pedidos: `order_id`.
-- Productos: `product_id`.
-- Vendedores: `seller_id`.
-- Artículos: (`order_id`, `order_item_id`).
-- Pagos: (`order_id`, `payment_sequential`).
-- Reseñas: (`review_id`, `order_id`).
+No utilicé el prefijo postal como clave única, ya que la geolocalización conserva varias filas por prefijo. Tampoco traté `customer_unique_id` como identificador único de las filas de clientes.
 
-Comprueba también seis relaciones: pedidos a clientes; artículos a pedidos, productos y vendedores; pagos a pedidos; reseñas a pedidos. Las seis fueron verificadas sin referencias nulas ni inexistentes.
+## Reproducibilidad
 
-No se impone una relación por prefijo postal como clave única: geolocalización conserva varias filas por prefijo. Tampoco se exige que todos los productos tengan una traducción de categoría. `customer_unique_id` puede repetirse y no sustituye a `customer_id` como identificador de fila.
+Ejecuté los once scripts de auditoría originales y confirmé las comprobaciones de `validate_processed.py`. Generé los nueve CSV de `quality_v1` y el informe `audit_summary.json` con `clean_data.py`.
 
-## Validación y reproducibilidad
+Documenté el flujo ejecutable en el [README principal](../README.md). Los CSV originales y procesados no se versionan; el pipeline no modifica `data/raw/` y evita sobrescribir la salida `quality_v1` existente.
 
-1. Los once scripts originales finalizaron sin errores de ejecución.
-2. `clean_data.py` produjo los nueve CSV procesados y el informe de conteos e indicadores.
-3. `validate_processed.py` comprobó el contenido de las columnas originales (admitiendo únicamente las transformaciones previstas), claves, relaciones, etiquetas e indicadores. La ejecución local fue confirmada como correcta.
+## Alcance de los indicadores
 
-El código conserva la salida anterior si existe y no escribe en `data/raw/`. Las salidas son regenerables y están excluidas del control de versiones. No se incluyen identificadores de clientes ni registros individuales en este informe.
+Separé ventas de artículos, fletes y pagos. No los agregué directamente desde relaciones uno-a-muchos, para evitar duplicaciones. En la [capa SQL](../sql/README.md) definí explícitamente la granularidad y las reglas de elegibilidad temporal; en el [dashboard](../powerbi/Olist_Business_Analytics.pbix) utilicé esos criterios para los KPI de ventas y puntualidad.
 
-## Limitaciones para las siguientes etapas
-
-- Las métricas financieras deberán distinguir importes de artículos, fletes y pagos, así como el estado de los pedidos. No deben sumarse directamente tablas con granularidades diferentes.
-- Los indicadores de tiempos logísticos deben definir explícitamente cómo tratar las fechas nulas y las anomalías cronológicas.
-- Las relaciones geográficas requieren una estrategia de agregación por prefijo postal antes de unir tablas para evitar multiplicar filas.
-- La validación de Data Quality no constituye una validación del modelo SQL ni de los indicadores del futuro dashboard. Esas etapas están pendientes.
+Las anomalías registradas son hallazgos de calidad, no una autorización para inventar fechas, puntuaciones o importes. Los datos de Olist son históricos y no representan ventas actuales.
