@@ -36,6 +36,25 @@ Desarrollé un proyecto de análisis de datos de comercio electrónico sobre el 
 
 Detallé las reglas y las comprobaciones en [el informe de calidad de datos](docs/data_quality.md).
 
+### Resultados estadísticos y validación final
+
+El 28 de noviembre de 2026 ejecuté el análisis estadístico en R y obtuve todos los controles de reconciliación con SQL en estado OK. Registré los siguientes resultados:
+
+| Indicador | Resultado |
+|---|---:|
+| Tiempo medio de entrega | 12,62 días |
+| Mediana de tiempo de entrega | 10,27 días |
+| Satisfacción media en entregas puntuales | 4,29/5 |
+| Satisfacción media en entregas tardías | 2,27/5 |
+| Reseñas bajas en entregas puntuales | 9,22 % |
+| Reseñas bajas en entregas tardías | 62,42 % |
+| Correlación Spearman demora-satisfacción | -0,1781 |
+| Correlación Pearson demora-satisfacción | -0,2694 |
+
+Observé una asociación negativa entre demora y satisfacción sobre 94.458 pares válidos; no interpreté esa asociación como evidencia causal. La logística es una dimensión relevante para investigar oportunidades de mejora.
+
+Validé visualmente los cinco KPI del Resumen Ejecutivo y la respuesta de la segmentación por estado. Contrasté en MySQL los 41.746 pedidos de São Paulo y su tasa de entregas de 97,02 %, coherentes con Power BI. Ajusté las unidades de presentación de pedidos y ventas para mostrar los valores completos y renombré el filtro como Estado del cliente.
+
 ## Estructura del repositorio
 
 ```text
