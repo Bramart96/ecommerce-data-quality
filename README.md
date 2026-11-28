@@ -128,6 +128,10 @@ Guardé la primera versión del informe en [`powerbi/Olist_Business_Analytics.pb
 
 Incluí una línea de evolución mensual por `Periodo Año-Mes` y una segmentación por `customer_state`. Conservo los valores nulos de origen cuando representan información no disponible.
 
+### Vista del dashboard
+
+![Resumen ejecutivo de Olist](powerbi/Dashboard.png)
+
 ## Decisiones técnicas
 
 Separé los agregados de artículos, pagos y reseñas antes de unirlos a pedidos, para evitar duplicar importes en relaciones uno-a-muchos. Conservé los datos anómalos con indicadores explícitos en lugar de borrarlos o imputarlos sin fundamento. Distinguí ventas de artículos, fletes y pagos; utilicé BRL y mantuve la granularidad de cada análisis.
